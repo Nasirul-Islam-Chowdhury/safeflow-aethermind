@@ -1,3 +1,5 @@
+> **Superseded.** This file describes the earlier traffic-control concept. The current plan is [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+
 # SafeFlow — Planned Architecture
 
 Status: **design document (Round 1)**. No backend code exists yet. Implementation starts Dec 11, 2026.

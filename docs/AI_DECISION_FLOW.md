@@ -1,3 +1,5 @@
+> **Superseded.** This file describes the earlier traffic-control concept. The current plan is [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+
 # SafeFlow — AI & Decision Flow
 
 Principle: intelligence must change a real decision or recommendation, and it must explain itself.

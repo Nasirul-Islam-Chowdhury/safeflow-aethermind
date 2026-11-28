@@ -1,3 +1,5 @@
+> **Superseded.** This file describes the earlier traffic-control concept. The current plan is [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+
 # SafeFlow — Demo Scripts
 
 Message arc: **PROBLEM → INTELLIGENCE → SAFETY → IMPACT**

@@ -1,3 +1,5 @@
+> **Superseded.** This file describes the earlier traffic-control concept. The current plan is [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+
 # SafeFlow — SDG Alignment & Business Model (draft)
 
 > Items marked **TODO** need real research or sources from the team. Don't fill them with guesses.

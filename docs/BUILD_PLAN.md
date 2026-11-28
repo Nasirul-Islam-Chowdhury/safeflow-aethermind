@@ -1,3 +1,5 @@
+> **Superseded.** This file describes the earlier traffic-control concept. The current plan is [PLATFORM_PLAN.md](PLATFORM_PLAN.md).
+
 # SafeFlow — Build Plan (Dec 11 12:00 PM → Dec 20 11:59 PM, 2026)
 
 Rules this plan respects (Aethermind 5.2/5.3):
