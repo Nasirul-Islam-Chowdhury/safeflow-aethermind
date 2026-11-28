@@ -58,7 +58,7 @@ Open `mockup/index.html` in a browser, or serve the folder:
 ```bash
 cd mockup && python3 -m http.server 8080
 ```
-Deploy as a static site with GitHub Pages (folder `/mockup`) or Netlify (publish directory `mockup`).
+**Live mockup:** https://nasirul-islam-chowdhury.github.io/safeflow-aethermind/ (deployed from `mockup/` by `.github/workflows/pages.yml`).
 
 Use the **Demo scenario** stepper at the top to walk through: normal traffic → truck surge →
 emergency vehicle → unsafe AI proposal rejected → controller failure.
