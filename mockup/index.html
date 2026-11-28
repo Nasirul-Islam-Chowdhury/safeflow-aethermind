@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeFlow Control Room</title>
+<meta name="description" content="SafeFlow: explainable, safety-first industrial traffic intelligence. Static Round 1 prototype with mock data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="mock-ribbon">Round 1 static prototype · all values are illustrative mock data</div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="8" y="2" width="8" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7" r="2" fill="var(--red)"/><circle cx="12" cy="12" r="2" fill="var(--amber)"/><circle cx="12" cy="17" r="2" fill="var(--green)"/></svg>
+    <div><b>SafeFlow</b><span class="muted"> Industrial Traffic Intelligence</span><div class="site muted small" id="site"></div></div>
+  </div>
+  <div class="scenario">
+    <span class="muted small">Demo scenario</span>
+    <div id="scenes" class="seg" role="tablist"></div>
+    <button id="play" class="btn ghost" title="Auto-play scenario">▶ Auto</button>
+  </div>
+</header>
+
+<p id="narration" class="narration"></p>
+
+<section class="kpis" id="kpis"></section>
+
+<main class="layout">
+  <section class="card twin-card">
+    <div class="card-h"><h2>Live junction · digital twin</h2><span id="mode" class="pill"></span></div>
+    <div class="twin-wrap">
+      <svg id="twin" viewBox="0 0 400 400" role="img" aria-label="Junction visualization"></svg>
+    </div>
+    <div class="legend small muted">
+      <span><i class="v T"></i>Truck</span><span><i class="v F"></i>Forklift</span><span><i class="v E"></i>Staff vehicle</span><span><i class="v X"></i>Emergency</span>
+    </div>
+    <div class="dirs" id="dirs"></div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <div class="card-h"><h2>Explainable recommendation</h2></div>
+      <div id="rec"></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Active alerts</h2><span class="muted small" id="alert-count"></span></div>
+      <ul id="alerts" class="alerts"></ul>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Junction health</h2><span id="health-pct" class="big-num"></span></div>
+      <div id="health" class="health"></div>
+      <div id="devices" class="devices small"></div>
+    </section>
+  </aside>
+
+  <section class="card assistant">
+    <div class="card-h"><h2>Operations assistant</h2><span class="muted small">Answers grounded in live system data</span></div>
+    <div class="chips" id="chips"></div>
+    <div id="answer" class="answer"></div>
+  </section>
+
+  <section class="card timeline">
+    <div class="card-h"><h2>Event timeline &amp; audit</h2></div>
+    <ul id="timeline" class="tl"></ul>
+  </section>
+
+  <section class="card analytics">
+    <div class="card-h"><h2>Performance analytics · today</h2></div>
+    <div class="charts">
+      <figure><figcaption>Queue length per hour (with forecast)</figcaption><div class="chart-box"><canvas id="c-queue"></canvas></div></figure>
+      <figure><figcaption>Average wait (s)</figcaption><div class="chart-box"><canvas id="c-wait"></canvas></div></figure>
+      <figure><figcaption>Vehicle mix</figcaption><div class="chart-box"><canvas id="c-mix"></canvas></div></figure>
+    </div>
+    <div id="stats" class="stats"></div>
+  </section>
+
+  <section class="card whatif">
+    <div class="card-h"><h2>What-if simulator</h2><span class="tag">Illustrative · real runs will be labelled "Simulation Result"</span></div>
+    <div class="row">
+      <select id="wi-select" aria-label="Scenario"></select>
+    </div>
+    <div id="wi-table"></div>
+    <p id="wi-rec" class="wi-rec"></p>
+  </section>
+
+</main>
+
+<footer class="muted small foot">SafeFlow · Aethermind 2026 · Category 2.5 · SDG 8.8 · MIT licensed</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="mock-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
