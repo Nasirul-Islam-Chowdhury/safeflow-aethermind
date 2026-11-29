@@ -11,9 +11,9 @@
     EXPIRED: "stop", CRITICAL: "stop", Held: "stop", HELD: "stop", "Held at gate": "stop", SHORTFALL: "stop", BLOCKED: "stop", "Broken down": "stop", INFO: "info" };
   const tone = (k) => TONE[k] || "info";
   const badge = (text, t) => `<span class="badge ${t || tone(text)}">${esc(text)}</span>`;
-  const DUR = 9000, VIEWS = ["overview", "trace", "risk", "whatif", "gate", "review"];
+  const VIEWS = ["overview", "trace", "risk", "whatif", "gate", "review"];
   const TITLES = { overview: "Command centre", trace: "Track & trace", risk: "Risk centre", whatif: "What-if simulator", gate: "Gate log", review: "Daily review" };
-  let D = null, X = null, idx = 0, cur = "overview", board = "inbound", gate = "ALL", open = null, auto = null, typing = null, lastQ = 0, applied = [], sel = "ship:IN-2050", scn = 0, find = "";
+  let D = null, X = null, idx = 0, cur = "overview", board = "inbound", gate = "ALL", open = null, typing = null, lastQ = 0, applied = [], sel = "ship:IN-2050", scn = 0, find = "";
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   // State = starting records + walkthrough steps so far + manager actions taken.
@@ -417,47 +417,19 @@
   }
   function rebuild() { D = stateAt(idx); drawAll(); }
 
-  $("scenes").style.setProperty("--dur", DUR + "ms");
-  M.steps.forEach((s, i) => {
-    const b = document.createElement("button");
-    b.setAttribute("role", "tab"); b.title = s.label;
-    b.innerHTML = `<div class="bar"><i></i></div><span><em>0${i + 1}</em>${esc(s.label)}</span>`;
-    b.onclick = () => { stop(); show(i, true); };
-    $("scenes").appendChild(b);
-  });
-  function play() {
-    if (auto) return stop();
-    $("play").classList.add("on"); $("play").setAttribute("aria-label", "Pause walkthrough"); $("scenes").classList.add("playing");
-    show(idx === M.steps.length - 1 ? 0 : idx, true);
-    auto = setInterval(() => { if (idx === M.steps.length - 1) return stop(); show(idx + 1, true); }, DUR);
-  }
-  function stop() { clearInterval(auto); auto = null; $("play").classList.remove("on"); $("play").setAttribute("aria-label", "Play walkthrough"); $("scenes").classList.remove("playing"); }
-  $("play").onclick = play;
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && open) return openRef(null);
-    if (e.target.matches("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "ArrowRight") { stop(); show(Math.min(idx + 1, M.steps.length - 1), true); }
-    else if (e.key === "ArrowLeft") { stop(); show(Math.max(idx - 1, 0), true); }
-    else if (e.key === " " && !e.target.matches("button, [tabindex]")) { e.preventDefault(); play(); }
-  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) openRef(null); });
 
-  // nav = the walkthrough moved, so follow the step to the screen it is about.
-  function show(i, nav) {
-    if (nav && i === 0) applied = [];
-    idx = i; const s = M.steps[i];
-    [...$("scenes").children].forEach((b, j) => { b.setAttribute("aria-selected", String(j === i)); b.classList.toggle("past", j < i);
-      if (j === i) { const f = b.querySelector(".bar i"); f.style.animation = "none"; void f.offsetWidth; f.style.animation = ""; } });
-    $("narration").textContent = s.narration;
+  // The page shows the latest state: the starting records with every recorded event applied.
+  function show(i) {
+    idx = i;
     $("crumb").textContent = M.campus;
-    $("clock").textContent = s.clock + " BST";
-    if (nav && s.view === "risk") sel = "order:ORD-212";
+    $("clock").textContent = M.steps[i].clock + " BST";
     rebuild();
-    view(nav ? s.view || "overview" : cur);
-    const m = $("main"); m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap");
+    view(cur);
   }
 
   cur = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
-  show(0, false);
+  show(M.steps.length - 1);
   window.addEventListener("hashchange", () => view(location.hash.slice(1)));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cur === "review") drawReview(); });
 })();

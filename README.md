@@ -65,8 +65,9 @@ Open `mockup/index.html` in a browser, or serve the folder:
 ```bash
 cd mockup && python3 -m http.server 8080
 ```
-Use the walkthrough bar at the bottom (or the ← → keys, and space to auto-play) to step through:
-site overview → gate check → stock received → delivery dispatched → disruption.
+The page opens on the latest state of the demo day (15:40): one truck held at the gate, one yarn shipment
+delayed at the port, and two orders at risk. Open an incident and apply its recommended action to see every
+screen recalculate.
 Select any zone or vehicle on the map, or any table row, for details.
 **All companies, people, vehicles, quantities and values in the mockup are invented demo data.**
 
