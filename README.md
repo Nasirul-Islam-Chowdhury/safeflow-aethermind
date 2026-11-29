@@ -36,6 +36,23 @@ factory on one screen:
 6. **Gate log and daily review:** every vehicle in and out, goods received and dispatched, trade by country.
 7. **Assistant:** answers questions about the site from its records, in English and Bangla.
 
+### Control tower layer (in the mockup)
+The mockup now runs on one linked set of demo records: location → shipment → product → order → delivery →
+vehicle → zone. A small rules file (`mockup/engine.js`) derives everything else from those records:
+- **Track & trace:** search a shipment, order, product or vehicle; see "where is it now" as
+  country › city › port or facility › zone, plus the full journey with completed, current, delayed and planned stages.
+- **Predicted time:** schedule + known delay causes, with the causes listed.
+- **Projected stock:** on hand + incoming that arrives in time − reserved.
+- **Orders and revenue at risk:** an order is at risk if its delivery is predicted late or a material it needs falls short.
+- **Risk centre and incident room:** ranked incidents with what, why, what is affected, value at risk and actions.
+- **Manager actions:** one click edits the records, and every screen recalculates.
+- **What-if simulator:** runs the same rules on a copy of the records, with and without a fix.
+- **Recommendations:** a free compliant truck for a delivery; a less busy gate for inbound vehicles.
+- **Operations copilot:** answers from the same records and lists the records it used.
+
+These are explainable rules on invented data, written in the browser for the prototype. They are not a trained
+model, and the real engine will be written server-side in the build window.
+
 ## 3. Repository contents (Round 1)
 ```
 mockup/                  Static UI prototype (HTML/CSS/JS, mock data only)
@@ -49,7 +66,7 @@ Open `mockup/index.html` in a browser, or serve the folder:
 cd mockup && python3 -m http.server 8080
 ```
 Use the walkthrough bar at the bottom (or the ← → keys, and space to auto-play) to step through:
-site overview → gate check → stock received → delivery dispatched → daily review.
+site overview → gate check → stock received → delivery dispatched → disruption.
 Select any zone or vehicle on the map, or any table row, for details.
 **All companies, people, vehicles, quantities and values in the mockup are invented demo data.**
 

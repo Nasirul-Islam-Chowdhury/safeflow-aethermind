@@ -22,6 +22,18 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
         <span>Overview</span>
       </button>
+      <button role="tab" data-view="trace" aria-selected="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="15" r="2" fill="currentColor"/><path d="M5 7v4a4 4 0 0 0 4 4h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Trace</span>
+      </button>
+      <button role="tab" data-view="risk" aria-selected="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7.500 13h-15z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 8v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14.200" r="1" fill="currentColor"/></svg>
+        <span>Risk</span>
+      </button>
+      <button role="tab" data-view="whatif" aria-selected="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h4c3 0 3-5 6-5h2M8 10c3 0 3 5 6 5h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="4" cy="10" r="1.6" fill="currentColor"/></svg>
+        <span>What-if</span>
+      </button>
       <button role="tab" data-view="gate" aria-selected="false">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M9 3l3 3-3 3M17 14H8M11 11l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Gate log</span>
@@ -48,6 +60,7 @@
     </header>
 
     <section class="strip" id="kpis" aria-label="Key indicators"></section>
+    <section class="strip tower" id="tower" aria-label="Supply chain risk indicators"></section>
 
     <!-- OVERVIEW -->
     <div class="view control" id="view-overview">
@@ -62,10 +75,10 @@
           <div class="board" id="board"></div>
         </section>
         <section class="panel ask">
-          <div class="panel-h"><h2>Ask SafeFlow</h2><span class="meta">Answers come from site records, not guesses</span></div>
+          <div class="panel-h"><h2>Operations copilot</h2><span class="meta">Answers are built from the records on screen and list what they used</span></div>
           <label class="ask-box">
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2.5l1.7 4.6 4.8 1.4-4.8 1.6L10 15l-1.700-4.900-4.800-1.600 4.800-1.400z" fill="currentColor"/></svg>
-            <input id="q" type="text" placeholder="Ask about the factory, in English or বাংলা" autocomplete="off">
+            <input id="q" type="text" placeholder="Ask about a shipment, order, vehicle, gate or stock, in English or বাংলা" autocomplete="off">
             <kbd>↵</kbd>
           </label>
           <div class="chips" id="chips"></div>
@@ -86,6 +99,52 @@
           <div class="trade" id="trade"></div>
         </section>
       </div>
+    </div>
+
+    <!-- TRACK & TRACE -->
+    <div class="view trace" id="view-trace" hidden>
+      <section class="panel">
+        <label class="ask-box"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="trace-q" type="text" placeholder="Search product, SKU, shipment, order or vehicle" autocomplete="off"></label>
+        <div class="scn-list trace-list" id="trace-list"></div>
+      </section>
+      <section class="panel" id="trace-detail"></section>
+    </div>
+
+    <!-- RISK CENTRE -->
+    <div class="view risk" id="view-risk" hidden>
+      <section class="panel span-2 flush"><div class="stats" id="risk-sum"></div></section>
+      <section class="panel">
+        <div class="panel-h"><h2>Incidents</h2><span class="meta" id="risk-count"></span></div>
+        <ul class="alerts" id="risk-list"></ul>
+        <button class="act ghost" id="risk-reset" data-reset hidden>Undo manager actions</button>
+      </section>
+      <div class="col">
+        <section class="panel">
+          <div class="panel-h"><h2>Orders</h2><span class="meta">Value in lakh taka · demo data</span></div>
+          <div class="board" id="risk-orders"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h2>How risk is worked out</h2><span class="meta">Explainable rules, not a trained model</span></div>
+          <ul class="rules">
+            <li><b>Predicted time</b> = schedule + known delay causes (loading, port, gate, vehicle).</li>
+            <li><b>Projected stock</b> = on hand + incoming that arrives in time − reserved.</li>
+            <li><b>Order at risk</b> if its delivery is predicted late, or a material it needs falls short.</li>
+            <li><b>Revenue at risk</b> = total value of orders at risk.</li>
+            <li><b>Held</b> if a vehicle's licence has expired; its shipment stops counting as incoming.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- WHAT-IF -->
+    <div class="view simulator" id="view-whatif" hidden>
+      <section class="panel">
+        <div class="panel-h"><h2>Scenario</h2></div>
+        <div class="scn-list" id="scn-list"></div>
+        <p class="fine">Each scenario runs the same rules on a copy of the current records, so results change with the walkthrough step.</p>
+      </section>
+      <section class="panel" id="scn-result"></section>
     </div>
 
     <!-- GATE LOG -->
@@ -135,6 +194,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="mock-data.js"></script>
+<script src="engine.js"></script>
 <script src="site3d.js"></script>
 <script src="app.js"></script>
 </body>
