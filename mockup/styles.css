@@ -264,6 +264,8 @@ td small.late { color: var(--stop); }
 .wherenow { background: var(--raised); border: 1px solid var(--line-2); border-radius: 12px; padding: 14px 16px; margin: 14px 0 4px; }
 .wherenow p { font-size: 13px; color: var(--text-2); margin-top: 8px; } .wherenow .geo { font: 400 12px var(--mono); color: var(--text-3); }
 .wherenow .transit { color: var(--text); font-weight: 500; margin: 6px 0 10px; } .wherenow .to { font-size: 11px; color: var(--text-3); margin: 6px 0; text-transform: uppercase; letter-spacing: .08em; }
+.wherenow .inside { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--text); margin: 8px 0 12px; } .wherenow .inside b { font-weight: 600; }
+.wherenow .addr { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; }
 .crumbs b { color: var(--text-3); font-weight: 400; } .cr { display: inline-flex; align-items: center; gap: 6px; }
 .cr:last-child { font-weight: 600; } .cr i, .cc { font: 500 10px var(--mono); font-style: normal; border: 1px solid var(--line-2); border-radius: 4px; padding: 1px 4px; color: var(--text-2); }

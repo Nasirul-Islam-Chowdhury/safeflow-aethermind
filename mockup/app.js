@@ -83,12 +83,15 @@
   const alertLi = (n) => `<li class="alert ${tone(n.sev)}"><div><span class="sev">${n.sev} · ${esc(n.kind).toUpperCase()}${n.rev ? ` · ${E.money(n.rev)} AT RISK` : ""}</span>
     <h3>${esc(n.what)}</h3><dl><dt>Why</dt><dd>${esc(n.why)}</dd><dt>Do</dt><dd>${esc(n.do)}</dd></dl><button class="link" data-open="inc:${n.id}">Open incident →</button></div></li>`;
   const crumbs = (path) => path.map((p) => `<span class="cr">${p.type === "COUNTRY" ? `<i>${p.code}</i>` : ""}${esc(p.name)}</span>`).join("<b>›</b>");
-  const coords = (path) => { const p = path.slice().reverse().find((q) => q.lat != null); return p ? `${p.lat.toFixed(2)}° N, ${p.lon.toFixed(2)}° E · ${esc(p.name)}` : ""; };
+  const inFactory = (path) => path.some((p) => p.id === "FA");
+  const coords = (path) => { const p = path.slice().reverse().find((q) => q.lat != null); return p ? `${p.lat.toFixed(2)}° N, ${p.lon.toFixed(2)}° E · ${inFactory(path) ? "factory site, " : ""}${esc(p.name)}` : ""; };
+  // Inside the factory, say so first; the country and city are only the site's address.
+  const inside = (path) => `<p class="inside"><i class="dot go"></i>Inside ${esc(M.factory.name)} · <b>${esc(path[path.length - 1].name)}</b></p><div class="addr">Site address</div>`;
   function whereHtml(x) {
     const w = x.where, s = x.s;
     const body = w.planned ? `<div class="crumbs">${crumbs(w.path)}</div><p>Not started. ${esc(s.path[0].t || "Planned")}.</p>`
       : w.transit ? `<p class="transit">In transit · ${esc(w.transit.leg)}${w.transit.note ? ` (${esc(w.transit.note)})` : ""}</p><div class="crumbs">${crumbs(w.from || [])}</div><div class="to">to</div><div class="crumbs">${crumbs(w.to || [])}</div>`
-        : `<div class="crumbs">${crumbs(w.path)}</div>${coords(w.path) ? `<p class="geo">${coords(w.path)}</p>` : ""}`;
+        : `${inFactory(w.path) ? inside(w.path) : ""}<div class="crumbs">${crumbs(w.path)}</div>${coords(w.path) ? `<p class="geo">${coords(w.path)}</p>` : ""}`;
     return `<div class="wherenow"><div class="eyebrow">Where is it now?</div>${body}</div>`;
   }
   function etaRows(x) {
@@ -247,7 +250,7 @@
       const v = byId(D.vehicles, id); if (!v) return null;
       return [`${esc(v.type)} · ${esc(v.company)}`, `${v.id} <small>${esc(v.reg)}</small>`, `
         <div class="sh-badges">${badge(v.state)}${badge("Licence " + v.licence.toLowerCase(), tone(v.licence))}</div>
-        <dl class="sh-dl">${row("Location", crumbs(E.locPath(L, v.at)))}${row(v.since === "Fleet" ? "Belongs to" : "On site since", v.since === "Fleet" ? "Factory fleet" : v.since)}${row("Cargo", esc(v.cargo))}
+        <dl class="sh-dl">${row("Location", `Inside ${esc(M.factory.name)} · <b>${esc(zoneName(v.at))}</b>`)}${row(v.since === "Fleet" ? "Belongs to" : "On site since", v.since === "Fleet" ? "Factory fleet" : v.since)}${row("Cargo", esc(v.cargo))}
           ${v.ship ? row("Shipment", `<button class="link in" data-open="ship:${v.ship}">${v.ship}</button> ${X.ships[v.ship] ? badge(X.ships[v.ship].label) : ""}`) : ""}${row("Driver", esc(v.driver))}
           ${row(v.type === "Forklift" ? "Inspection" : v.licence === "EXPIRED" ? "Licence expired" : "Licence valid to", esc(v.expires))}${row("Responsible", esc(D.managers[v.manager]))}</dl>
         ${v.licence === "EXPIRED" ? '<p class="sh-note stop">Entry is blocked until a valid licence is on record. The gate check runs before a vehicle is let in.</p>' : ""}`];
@@ -323,7 +326,7 @@
   // ================================================================ operations copilot
   // Answers are built from the same records and derived facts as the screens, and list what they used.
   const COUNTRIES = Object.values(L).filter((p) => p.type === "COUNTRY").map((p) => p.name);
-  function pathText(x) { const w = x.where; return w.planned ? `still planned, starting at ${w.path.map((p) => p.name).join(" › ")}` : w.transit ? `in transit by ${w.transit.leg.toLowerCase()} from ${w.from.map((p) => p.name).reverse().join(", ")} to ${w.to.map((p) => p.name).reverse().join(", ")}` : w.path.map((p) => p.name).join(" › "); }
+  function pathText(x) { const w = x.where; if (!w.planned && !w.transit && inFactory(w.path)) return `inside ${M.factory.name}, in ${w.path[w.path.length - 1].name} (${w.path.slice(0, 2).map((p) => p.name).reverse().join(", ")})`; return w.planned ? `still planned, starting at ${w.path.map((p) => p.name).join(" › ")}` : w.transit ? `in transit by ${w.transit.leg.toLowerCase()} from ${w.from.map((p) => p.name).reverse().join(", ")} to ${w.to.map((p) => p.name).reverse().join(", ")}` : w.path.map((p) => p.name).join(" › "); }
   function ask(q) {
     const t = q.toLowerCase(), id = (q.match(/\b(IN-\d+(?:-R)?|D-\d+|ORD-\d+|[VF]-\d+)\b/i) || [])[0], ID = id && id.toUpperCase(), bn = /[ঀ-৿]/.test(q);
     let s = ID && shipOf(ID); const o = ID && byId(D.orders, ID), v = ID && byId(D.vehicles, ID);
@@ -334,7 +337,7 @@
       return { a: `${s.id} (${s.product}, ${s.qty}) is bound for ${end.map((p) => p.name).join(" › ")}${port ? `, entering through ${L[port.loc].name}` : ""}. It is ${pathText(X.ships[s.id])} now.`, src: ["ship:" + s.id, "country:" + end[0].name].concat(s.order ? ["order:" + s.order] : []) }; }
     if (/where|location|কোথায়|track/.test(t) || bn) {
       if (s) { const x = X.ships[s.id]; return bn ? { a: `${s.id} (${s.product}, ${s.qty}) এখন আছে: ${pathText(x)}। অবস্থা: ${x.label}${x.late && !x.held ? `, ${E.fmtD(x.delay)} দেরি` : ""}।`, src: ["ship:" + s.id] }
-        : { a: `${s.id} (${s.product}, ${s.qty}) is ${x.where.planned || x.where.transit ? "" : "at "}${pathText(x)}. Status: ${x.label.toLowerCase()}.${x.next ? ` Next stop: ${x.next.map((p) => p.name).reverse().join(", ")}.` : ""}${x.pred != null && !x.done ? ` Predicted ${x.dir === "IN" ? "arrival" : "dispatch"} ${E.fmtT(x.pred)}.` : ""}`, src: ["ship:" + s.id].concat(s.vehicle && byId(D.vehicles, s.vehicle) ? ["vehicle:" + s.vehicle] : []) }; }
+        : { a: `${s.id} (${s.product}, ${s.qty}) is ${x.where.planned || x.where.transit || inFactory(x.where.path) ? "" : "at "}${pathText(x)}. Status: ${x.label.toLowerCase()}.${x.next ? ` Next stop: ${x.next.map((p) => p.name).reverse().join(", ")}.` : ""}${x.pred != null && !x.done ? ` Predicted ${x.dir === "IN" ? "arrival" : "dispatch"} ${E.fmtT(x.pred)}.` : ""}`, src: ["ship:" + s.id].concat(s.vehicle && byId(D.vehicles, s.vehicle) ? ["vehicle:" + s.vehicle] : []) }; }
       if (v) return { a: `${v.id} is at ${E.locPath(L, v.at).map((p) => p.name).join(" › ")}, ${v.state.toLowerCase()}. Cargo: ${v.cargo}.`, src: ["vehicle:" + v.id] };
       if (prod) { const i = X.inv[prod.sku], inc = i.inc.map((q2) => `${q2.qty} on ${q2.id}, ${pathText(X.ships[q2.id])}`);
         return { a: `${prod.name}: ${E.num(prod.cur, prod.unit)} is in ${zoneName(prod.wh)} at Factory A.${inc.length ? " On the way: " + inc.join("; ") + "." : ""}${country ? ` In ${country}: ${i.inc.filter((q2) => (X.ships[q2.id].where.path[0] || {}).name === country).map((q2) => q2.qty).join(", ") || "none right now"}.` : ""}`, src: ["zone:" + prod.wh].concat(i.inc.map((q2) => "ship:" + q2.id)) }; }
