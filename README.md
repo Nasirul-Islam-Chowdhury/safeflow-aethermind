@@ -1,4 +1,4 @@
-# SafeFlow — Factory In & Out Command Centre
+# SafeFlow — Industrial Operations Control Tower
 
 > One screen for everything entering and leaving a factory: vehicles, goods, stock and deliveries.
 
