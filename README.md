@@ -1,3 +1,8 @@
+
+# Project Title
+
+A brief description of what this project does and who it's for
+
 # SafeFlow — Factory In & Out Command Centre
 
 > One screen for everything entering and leaving a factory: vehicles, goods, stock and deliveries.
@@ -79,7 +84,5 @@ An optional LLM (Claude API) only phrases assistant answers from query results.
 - **Claude Code (Anthropic)** helped draft this README, the docs and the static mockup.
 - **three.js** r128 (MIT), loaded from cdnjs, draws the 3D factory site. If it can't load, the page falls back to a flat diagram.
 - **Google Fonts** (Barlow, Barlow Condensed, IBM Plex Mono; SIL Open Font License) are used in the mockup.
-- No AI-generated images or videos are used. If any are added, they will be labelled.
 
-## 7. License
-MIT. See [LICENSE](LICENSE).
+
