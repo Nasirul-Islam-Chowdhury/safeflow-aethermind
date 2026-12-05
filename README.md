@@ -1,8 +1,3 @@
-
-# Project Title
-
-A brief description of what this project does and who it's for
-
 # SafeFlow — Factory In & Out Command Centre
 
 > One screen for everything entering and leaving a factory: vehicles, goods, stock and deliveries.
